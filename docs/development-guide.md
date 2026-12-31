@@ -57,3 +57,22 @@ All settings are described in `.env.example`. The API checks them at start and s
 5. Back up the `postgres-data` volume.
 
 `API_INTERNAL_URL` is a **build argument** for the web image. Changing it needs a rebuild.
+
+### Render
+
+`render.yaml` creates one web service and one PostgreSQL database, both on free plans. The web app and the API share a container (`infrastructure/docker/render.Dockerfile`), because free services cannot receive private traffic. Migrations run each time it starts.
+
+1. Push the repository to GitHub, GitLab or Bitbucket.
+2. In Render, choose **New > Blueprint** and select the repository.
+3. Fill in or leave empty `ANTHROPIC_API_KEY` and `SMTP_URL`, then apply.
+
+The public address is found automatically. If you add your own domain, set `WEB_ORIGIN` to it, for example `https://finora.example.com`.
+
+Limits of the free plans:
+
+- **The database expires 30 days after it is created.** Render deletes it 14 days later unless you upgrade it. There are no backups. Use a paid database for real records.
+- The service sleeps after 15 minutes without visitors. The next visit takes about a minute. Scheduled maintenance does not run while it sleeps, but runs soon after it wakes.
+- Ports 25, 465 and 587 are blocked, so `SMTP_URL` needs a mail provider that accepts another port, such as 2525.
+- Run one instance only. Rate limits and maintenance are handled inside the process.
+
+`TRUST_PROXY_HOPS` is set to 3 for Render's proxies plus Next.js. Render does not document this number, so check it after the first deploy: the wrong value makes rate limits group people together or lets them be avoided.

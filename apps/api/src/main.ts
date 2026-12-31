@@ -15,4 +15,5 @@ if (!config.isProduction) {
   const document = new DocumentBuilder().setTitle('Finora API').setVersion('1').addCookieAuth('finora_access').build();
   SwaggerModule.setup('api/docs', app, () => SwaggerModule.createDocument(app, document));
 }
-await app.listen(config.env.API_PORT);
+const { API_PORT, API_HOST } = config.env;
+await (API_HOST ? app.listen(API_PORT, API_HOST) : app.listen(API_PORT));
