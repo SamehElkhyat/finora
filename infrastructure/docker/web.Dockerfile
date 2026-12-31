@@ -12,7 +12,8 @@ COPY apps/web apps/web
 # Next.js fixes rewrites at build time, so the API address is a build argument and not a runtime variable.
 ARG API_INTERNAL_URL=http://api:4000
 ENV API_INTERNAL_URL=$API_INTERNAL_URL BUILD_STANDALONE=true NEXT_TELEMETRY_DISABLED=1
-RUN pnpm build:packages && pnpm --filter @finora/web build
+# Git does not keep empty folders, so `public` can be missing.
+RUN mkdir -p apps/web/public && pnpm build:packages && pnpm --filter @finora/web build
 
 FROM node:24-bookworm-slim
 WORKDIR /app

@@ -12,7 +12,8 @@ RUN pnpm install --frozen-lockfile --filter @finora/api... --filter @finora/web.
 COPY packages packages
 COPY apps apps
 ENV API_INTERNAL_URL=http://127.0.0.1:4000 BUILD_STANDALONE=true NEXT_TELEMETRY_DISABLED=1
-RUN pnpm build:packages && pnpm --filter @finora/api build && pnpm --filter @finora/web build
+# Git does not keep empty folders, so `public` can be missing.
+RUN mkdir -p apps/web/public && pnpm build:packages && pnpm --filter @finora/api build && pnpm --filter @finora/web build
 RUN pnpm --filter @finora/api deploy --prod --legacy /out && cp -r apps/api/dist /out/
 
 FROM node:24-bookworm-slim
