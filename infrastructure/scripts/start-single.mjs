@@ -5,7 +5,9 @@ const webOrigin = process.env.WEB_ORIGIN || process.env.RENDER_EXTERNAL_URL;
 if (!webOrigin) throw new Error('Set WEB_ORIGIN to the public address of the app');
 const env = { ...process.env, WEB_ORIGIN: webOrigin };
 
-const migration = spawnSync('node_modules/.bin/prisma', ['migrate', 'deploy'], { cwd: 'api', env, stdio: 'inherit' });
+// Migrations hold a lock on their connection, which Neon's pooled address does not support, so they use the direct one.
+const directUrl = process.env.DATABASE_URL?.replace(/(@[^/@]*)-pooler(\.[^/@]*neon\.tech)/, '$1$2');
+const migration = spawnSync('node_modules/.bin/prisma', ['migrate', 'deploy'], { cwd: 'api', env: { ...env, DATABASE_URL: directUrl }, stdio: 'inherit' });
 if (migration.status !== 0) process.exit(migration.status ?? 1);
 
 const children = [

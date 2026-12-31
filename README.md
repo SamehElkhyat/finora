@@ -21,7 +21,7 @@ Open http://localhost:3000 and create an account.
 
 ## Deploy it to Render
 
-`render.yaml` sets up everything on free plans. See [the steps and limits](docs/development-guide.md#render).
+`render.yaml` sets up the app on Render's free plan, with a PostgreSQL database on Neon. See [the steps and limits](docs/development-guide.md#render).
 
 ## Run it for development
 
