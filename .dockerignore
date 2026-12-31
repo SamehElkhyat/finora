@@ -1,0 +1,10 @@
+**/node_modules
+**/dist
+**/.next*
+**/.data
+.git
+**/.env
+**/test-results
+**/playwright-report
+**/*.tsbuildinfo
+apps/api/src/generated
